@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Invoice Generator - NEELAM STEEL AND STYLE</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- LEFT: FORM -->
+    <aside class="form-section">
+      <img src="JB_Furniture_Emblem_Logo_Final.png" width="250px" height="200px" class="img-center">
+      <h2 style="text-align: center;">Create Invoice</h2>
+      <form id="invoiceForm" autocomplete="off">
+        <div class="row">
+          <label>Invoice Date
+            <input type="date" id="invoiceDate" />
+          </label>
+          <label>Serial (XX)
+            <input type="number" id="invoiceSerial" min="1" />
+          </label>
+          <label>Invoice No
+            <input type="text" id="invoiceNo" readonly placeholder="Auto-generated (NSAS/YYYY/MM/XX)" />
+          </label>
+        </div>
+
+        <label>Mode of Payment
+          <!--<input type="text" id="paymentMode" placeholder="Cash / UPI / Bank Transfer" />-->
+          <select id="paymentMode">
+            <option value="">-- Select Payment Mode --</option>
+            <option value="Cash">Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Cheque">Cheque</option>
+            <option value="NEFT">NEFT</option>
+          </select>
+        </label>
+
+        <label>Recipient Name
+          <input type="text" id="recipientName" />
+        </label>
+
+        <label>Recipient Address
+          <textarea id="recipientAddress" rows="3"></textarea>
+        </label>
+
+        <hr />
+
+        <h3>Add Item</h3>
+
+        <label>Description of Goods
+          <select id="goodsDescription">
+            <option value="">-- Select item --</option>
+          </select>
+        </label>
+
+        <div class="inline">
+          <label>HSN Code
+            <input type="text" id="hsnCode" readonly />
+          </label>
+
+          <label>GST %
+            <input type="number" id="gstPercent" readonly />
+          </label>
+        </div>
+
+        <div class="inline">
+          <label>Quantity
+            <input type="number" id="quantity" value="1" min="1" />
+          </label>
+
+          <label>Total Value (₹)
+            <input type="number" id="totalValue" step="0.01" placeholder="Enter total for this line" />
+          </label>
+        </div>
+
+        <label>Rate (₹) — auto-calculated from Total / Qty, editable
+          <input type="number" id="rate" step="0.01" />
+        </label>
+
+        <div class="form-actions">
+          <button type="button" id="addItem">Add to Invoice</button>
+          <button type="button" id="clearItems" class="muted">Clear All</button>
+        </div>
+      </form>
+
+      <p class="hint">Tip: Enter <strong>Total Value</strong> for the line; Rate will be calculated. You may edit Rate after calculation.</p>
+    </aside>
+
+    <!-- RIGHT: LIVE PREVIEW -->
+    <main id="previewSection" class="preview-section">
+      <div class="preview-controls">
+        <button id="zoomOut" title="Zoom out">−</button>
+        <button id="resetZoom" title="Reset zoom">Reset</button>
+        <button id="zoomIn" title="Zoom in">+</button>
+      </div>
+
+      <div class="invoice-container" id="invoiceContainer">
+        <div id="invoiceContent" class="paper">
+          <h1 style="text-align: center;">Tax Invoice</h1>
+          <header class="invoice-header">
+            <!--<h1 style="text-align: center;">Tax Invoice</h1>-->
+            <div class="company">
+              <!--<img src="logo-placeholder.svg" alt="Logo" class="logo" />-->
+              <div class="company-info">
+                <strong>NEELAM STEEL AND STYLE</strong><br />
+                Baihata Chariali, Kamrup, Assam<br />
+                PIN: 781381<br />
+                GSTIN: 18AMJPB1580B2ZH<br />
+                Ph.: 9864188725
+              </div>
+            </div>
+
+            <div class="invoice-meta">
+              <div>Invoice No: <span id="prevInvoiceNo"></span></div>
+              <div>Date: <span id="prevInvoiceDate"></span></div>
+              <div>Bank: Ujjivan Small Finance Bank</div>
+              <div>A/C: 3562120020000280</div>
+              <div>Branch: Baihata Chariali</div>
+              <div>IFSC: UJVN0003562</div>
+            </div>
+          </header>
+
+          <section class="recipient">
+            <strong>Recipient's Name:</strong> <span id="prevRecipientName"></span><br />
+            <strong>Address:</strong> <span id="prevRecipientAddress"></span><br />
+            <strong>Mode of Payment:</strong> <span id="prevPaymentMode"></span>
+          </section>
+
+          <section class="table-wrap">
+            <table id="invoiceTable">
+              <thead>
+                <tr>
+                  <th>Sl No</th>
+                  <th>Description of Goods</th>
+                  <th>HSN Code</th>
+                  <th>GST %</th>
+                  <th>Qty</th>
+                  <th>Rate (₹)</th>
+                  <th>Basic Price (₹)</th>
+                  <th>SGST (₹)</th>
+                  <th>CGST (₹)</th>
+                  <th>Total (₹)</th>
+                  <th class="action">Action</th>
+                </tr>
+              </thead>
+              <tbody></tbody>
+              <tfoot>
+                <tr>
+                  <td colspan="9" class="right"><strong>Grand Total</strong></td>
+                  <td id="grandTotal">0.00</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+          </section>
+
+          <p class="in-words"><strong>Total Invoice Value in words:</strong> <span id="totalInWords"></span></p>
+
+          <p>
+            Terms & Conditions: <br>
+            1. Goods once sold will not be excganged or taken back <br>
+            2. The goods does not cover any type of guarantee" <br>
+          </p>
+
+          <div class="signature-and-note">
+            <div class="note">
+              <p><small>Certified that the particulars given are true and correct.</small></p>
+            </div>
+            <div class="signature-section">
+              <p>For M/S NEELAM STEEL AND STYLE</p>
+              <p>This is computer generated invoice no signature required</p>
+              <div class="sig-space">_______________________</div>
+              <p><small>Authorised Signature</small></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="invoice-buttons">
+        <button id="savePDF">Save (PDF)</button>
+        <button id="printInvoice">Print</button>
+        <button id="shareInvoice">Share</button>
+      </div>
+    </main>
+  </div>
+
+  <script src="goods-data.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
